@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Great Town RP | gt1.site</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#FF6B00',
+              dark: '#CC5500',
+              glow: 'rgba(255, 107, 0, 0.25)'
+            },
+            surface: {
+              base: '#09090B',
+              card: '#111115',
+              elevated: '#17171C'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --accent: #FF6B00;
+      --accent-soft: rgba(255, 107, 0, 0.14);
+      --accent-border: rgba(255, 107, 0, 0.35);
+      --partner-accent: #10B981;
+      --partner-soft: rgba(16, 185, 129, 0.12);
+      --partner-border: rgba(16, 185, 129, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #08080A;
+      color: #F4F4F5;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .ambient-bg {
+      background-image:
+        radial-gradient(circle at 75% 18%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 45%),
+        radial-gradient(circle at 20% 55%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 40%),
+        linear-gradient(180deg, #08080A 0%, #0C0C10 60%, #08080A 100%);
+    }
+
+    .wave-lines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.34;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' fill='none'%3E%3Cpath d='M-100 620C240 420 580 780 980 540C1190 410 1350 280 1560 210' stroke='%23FF6B00' stroke-width='1.2' stroke-opacity='0.35'/%3E%3Cpath d='M-120 710C260 520 620 840 1030 610C1220 500 1370 390 1580 310' stroke='%23FF6B00' stroke-width='1' stroke-opacity='0.2'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .glass-card {
+      background: rgba(17, 17, 21, 0.9);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .glass-card:hover {
+      border-color: var(--accent-border);
+      box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+
+    .partner-card {
+      background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.16), rgba(11, 14, 15, 0.96) 72%);
+      border: 1px solid var(--partner-border);
+      box-shadow: 0 0 45px -12px rgba(16, 185, 129, 0.32);
+    }
+
+    .accent-btn {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      transition: filter 0.2s ease, transform 0.15s ease;
+    }
+
+    .accent-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .accent-btn:active {
+      transform: scale(0.98);
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(50%); }
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+    }
+
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272A;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+  </style>
+</head>
+<body class="ambient-bg min-h-screen selection:bg-orange-500/30 selection:text-orange-200">
+  <div class="wave-lines"></div>
+
+  <!-- شريط الإشعارات والتنبيهات -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-[100] flex flex-col gap-2"></div>
+
+  <!-- نافذة عرض القوانين / الاختبار / التوظيف / العرض السينمائي -->
+  <div id="info-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-2xl rounded-2xl p-6 relative border border-white/10">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
+        <h3 id="modal-title" class="text-xl font-bold text-white"></h3>
+        <button id="close-modal-btn" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-300">✕</button>
+      </div>
+      <div id="modal-body" class="space-y-3 text-zinc-300 text-sm leading-relaxed max-h-[65vh] overflow-y-auto"></div>
+      <div class="mt-6 flex justify-end">
+        <button id="modal-ok-btn" class="accent-btn px-5 py-2.5 rounded-xl font-bold text-sm">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= واجهة الموقع الرئيسية ================= -->
+  <div id="public-site-view" class="relative z-10">
+
+    <!-- تنبيه الصيانة -->
+    <div id="maintenance-banner" class="hidden bg-amber-500/15 border-b border-amber-500/40 text-amber-200 text-center py-2.5 px-4 text-sm font-semibold">
+      ⚠️ السيرفر حالياً في وضع الصيانة أو التحديث — تابع مستجدات الإدارة في الديسكورد.
+    </div>
+
+    <!-- الشريط العلوي (مطابق لتسلسل الفيديو) -->
+    <header class="sticky top-0 z-40 bg-[#09090B]/88 backdrop-blur-xl border-b border-white/[0.06]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+
+        <!-- زر دخول الديسكورد يساراً -->
+        <div class="flex items-center gap-2.5">
+          <a id="header-discord-btn" href="https://discord.gg/greattown" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#5865F2] hover:bg-[#4752C4] transition shadow-lg shadow-[#5865F2]/20">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
+            <span>دخول بالديسكورد</span>
+            <span id="header-discord-badge" class="bg-black/30 px-2 py-0.5 rounded-md text-[11px]">5K+</span>
+          </a>
+        </div>
+
+        <!-- روابط التنقل في المنتصف -->
+        <nav class="hidden lg:flex items-center gap-5 text-xs font-semibold text-zinc-300">
+          <a href="#home" class="hover:text-white transition">الرئيسية</a>
+          <a href="#features" class="hover:text-white transition">المميزات</a>
+          <a href="#pillars" class="hover:text-white transition">الأهداف</a>
+          <a href="#systems" class="hover:text-white transition">الأنظمة</a>
+          <a href="#faq" class="hover:text-white transition">الأسئلة</a>
+          <a href="#leadership" class="hover:text-white transition">الفريق</a>
+          <button id="nav-rules-btn" class="hover:text-white transition">القوانين</button>
+          <button id="nav-whitelist-btn" class="hover:text-white transition">الاختبار الإلكتروني</button>
+          <button id="nav-jobs-btn" class="hover:text-white transition">الوظائف</button>
+        </nav>
+
+        <!-- شعار السيرفر يميناً (5 ضغطات متتالية تفتح لوحة التحكم السرية #/panel) -->
+        <div id="secret-logo-trigger" title="Great Town — 5 ضغطات للوحة التحكم" class="flex items-center gap-3 cursor-pointer select-none group">
+          <div class="text-left leading-tight">
+            <div id="nav-server-name" class="font-black text-base tracking-wide text-white flex items-center gap-1.5">
+              <span>GREAT</span>
+              <span style="color: var(--accent);">TOWN</span>
+            </div>
+            <div id="nav-domain-text" class="text-[11px] text-zinc-400">gt1.site</div>
+          </div>
+          <div id="brand-logo-box" class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg border transition-transform group-active:scale-95 shadow-md" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
+            GT
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- القسم الرئيسي (Hero) -->
+    <section id="home" class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+        <!-- بطاقة السيرفر العائمة (الجانب الأيسر كما في الفيديو) -->
+        <div class="lg:col-span-5 order-2 lg:order-2">
+          <div class="glass-card rounded-2xl p-5 sm:p-6 relative overflow-hidden" style="border-color: var(--accent-border);">
+            <div class="flex items-center justify-between text-xs text-zinc-400 mb-4">
+              <div class="flex items-center gap-2">
+                <span id="hero-ping-text" class="font-semibold text-zinc-200">24ms • 90 FPS</span>
+                <span>📶</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="hero-status-label" class="font-bold text-emerald-400">LIVE SERVER</span>
+                <span id="hero-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              </div>
+            </div>
+
+            <!-- شريط نسخ كود اتصال FiveM -->
+            <div class="bg-[#0D0D11] border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2 mb-3">
+              <button id="copy-connect-btn" title="نسخ أمر اتصال FiveM" class="w-9 h-9 rounded-lg flex items-center justify-center transition" style="background: var(--accent-soft); color: var(--accent);">
+                📋
+              </button>
+              <div class="text-center flex-1 min-w-0">
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">FiveM Direct Connect</div>
+                <code id="connect-code-display" dir="ltr" class="text-sm sm:text-base font-bold text-white tracking-wider select-all">connect zjooxqd</code>
+              </div>
+              <span id="fivem-players-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/5 text-zinc-300">0/128</span>
+            </div>
+
+            <!-- شريط الربط المباشر مع Grand (GTA V / Grand RP / RageMP / AltV) -->
+            <div id="grand-connect-bar" class="bg-[#0D0D11] border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2 mb-4">
+              <button id="copy-grand-btn" title="نسخ رابط/عنوان Grand" class="w-9 h-9 rounded-lg flex items-center justify-center transition bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25">
+                🎮
+              </button>
+              <div class="text-center flex-1 min-w-0">
+                <div class="text-[10px] font-bold text-emerald-400/90 uppercase tracking-wider" id="grand-platform-label">GRAND SERVER LINK</div>
+                <code id="grand-code-display" dir="ltr" class="text-xs sm:text-sm font-bold text-zinc-200 tracking-wide truncate block">play.gt1.site:22005</code>
+              </div>
+              <span id="grand-players-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">ONLINE</span>
+            </div>
+
+            <!-- بطاقتا التوظيف والاختبار -->
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <button id="hero-jobs-card" class="text-right bg-[#14141A] hover:bg-[#1A1A22] border border-white/10 rounded-xl p-3.5 transition group">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs text-zinc-400">←</span>
+                  <span class="text-sm">💼</span>
+                </div>
+                <div class="font-bold text-xs sm:text-sm text-white group-hover:text-orange-400 transition">بوابة التوظيف الرسمية</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">شواغر متاحة</div>
+              </button>
+
+              <button id="hero-whitelist-card" class="text-right bg-[#14141A] hover:bg-[#1A1A22] border border-white/10 rounded-xl p-3.5 transition group">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs text-zinc-400">←</span>
+                  <span class="text-sm">🎓</span>
+                </div>
+                <div class="font-bold text-xs sm:text-sm text-white group-hover:text-orange-400 transition">اختبار القبول الإلكتروني</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">تفعيل فوري</div>
+              </button>
+            </div>
+
+            <!-- شريط المزايا السفلية -->
+            <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+              <span>🕒 جاهزية 24/7</span>
+              <span>🛡️ حماية متقدمة</span>
+              <span>⚡ استقرار 90 FPS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- النصوص التعريفية وأزرار الدخول (الجانب الأيمن كما في الفيديو) -->
+        <div class="lg:col-span-7 order-1 lg:order-1 text-right space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
+            <span id="hero-season-badge">الموسم الأول • التدشين الرسمي</span>
+          </div>
+
+          <h1 id="hero-main-title" class="text-4xl sm:text-6xl font-black tracking-tight text-white uppercase">
+            GREAT <span style="color: var(--accent);">TOWN</span>
+          </h1>
+
+          <div class="space-y-1">
+            <div class="text-xs sm:text-sm font-bold tracking-[0.25em] text-zinc-400 uppercase">ROLEPLAY • FIVEM & GRAND</div>
+            <div id="hero-arabic-subtitle" class="text-xl sm:text-2xl font-extrabold text-zinc-100">جريت تاون رول بلاي</div>
+          </div>
+
+          <p id="hero-description" class="text-zinc-400 text-sm sm:text-base leading-relaxed max-w-2xl">
+            أعلى معايير الواقعية والمحاكاة الاحترافية. منظومات حصرية متكاملة وسيناريوهات سينمائية لا متناهية. ابدأ مسيرتك وصمم هويتك الآن.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="hero-connect-btn" class="accent-btn px-6 py-3.5 rounded-xl font-extrabold text-sm flex items-center gap-2 shadow-lg" style="box-shadow: 0 10px 25px -6px color-mix(in srgb, var(--accent) 45%, transparent);">
+              <span>←</span>
+              <span>دخول FiveM</span>
+              <span class="text-[11px] opacity-90 font-semibold">اتصال مباشر</span>
+            </button>
+
+            <button id="hero-grand-btn" class="px-5 py-3.5 rounded-xl font-extrabold text-sm bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 flex items-center gap-2 transition">
+              <span>🎮</span>
+              <span id="hero-grand-btn-text">دخول Grand</span>
+            </button>
+
+            <a id="hero-discord-btn" href="https://discord.gg/greattown" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-xl font-bold text-sm bg-[#16161C] hover:bg-[#1E1E26] border border-white/10 text-white flex items-center gap-2 transition">
+              <span>مجتمع الديسكورد</span>
+              <span id="hero-discord-count" class="px-2 py-0.5 rounded-md text-xs font-extrabold" style="background: var(--accent-soft); color: var(--accent);">+5K</span>
+            </a>
+          </div>
+
+          <div>
+            <button id="hero-cinema-btn" class="px-4 py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] inline-flex items-center gap-2 transition">
+              <span>🎬</span>
+              <span>العرض السينمائي</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- شريط الإحصائيات الخمسة -->
+      <div id="top-stats-bar" class="mt-14 pt-8 border-t border-white/[0.06] grid grid-cols-2 sm:grid-cols-5 gap-6 text-center"></div>
+    </section>
+
+    <!-- الشريط المتحرك (Marquee) -->
+    <div class="border-y border-white/[0.06] bg-[#0D0D11]/90 py-3 overflow-hidden">
+      <div id="marquee-content" class="marquee-track text-xs text-zinc-300 font-semibold gap-8"></div>
+    </div>
+
+    <!-- قسم الركائز الأساسية -->
+    <section id="features" class="max-w-7xl mx-auto px-4 sm:px-6 py-20">
+      <div class="text-center mb-12">
+        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold border mb-3" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
+          الركائز الأساسية
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black text-white">
+          لماذا تختار سيرفر <span id="why-server-name" style="color: var(--accent);">Great Town</span>؟
+        </h2>
+      </div>
+
+      <div id="pillars-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6"></div>
+      <div id="secondary-stats-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- قسم المبادئ التوجيهية -->
+    <section id="pillars" class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+      <div class="text-center mb-12">
+        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold border mb-3" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
+          الرؤية والرسالة
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black text-white">
+          المبادئ التوجيهية لسيرفر <span id="principles-server-name" style="color: var(--accent);">Great Town</span>
+        </h2>
+      </div>
+
+      <div id="principles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- قسم منظومات وتجهيزات السيرفر -->
+    <section id="systems" class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+      <div class="text-center mb-12">
+        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold border mb-3" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
+          البيئة والأنظمة الحصرية
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black text-white">منظومات وتجهيزات السيرفر المتقدمة</h2>
+      </div>
+
+      <div id="systems-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- قسم الأسئلة الأكثر شيوعاً -->
+    <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 py-16">
+      <div class="text-center mb-10">
+        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold border mb-3" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
+          قاعدة المعرفة
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black text-white">الأسئلة الأكثر شيوعاً</h2>
+      </div>
+
+      <div id="faq-accordion" class="space-y-4"></div>
+    </section>
+
+    <!-- قسم فريق القيادة (سلايدر أفقي مع أسهم ونقاط تنقل مطابق للفيديو) -->
+    <section id="leadership" class="max-w-7xl mx-auto px-4 sm:px-6 py-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <div class="text-xs font-bold mb-1" style="color: var(--accent);">— طاقم الإدارة والتطوير</div>
+          <h2 class="text-3xl sm:text-4xl font-black text-white">فريق <span style="color: var(--accent);">القيادة</span></h2>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <select id="role-filter-select" class="bg-[#14141A] border border-white/15 rounded-xl px-4 py-2.5 text-xs font-bold text-white focus:outline-none">
+            <option value="ALL">جميع الرتب (الترتيب الهرمي)</option>
+          </select>
+          <button id="leaders-prev-btn" title="السابق" class="w-10 h-10 rounded-xl bg-[#14141A] hover:bg-white/10 border border-white/10 flex items-center justify-center text-white text-sm font-bold transition">→</button>
+          <button id="leaders-next-btn" title="التالي" class="w-10 h-10 rounded-xl bg-[#14141A] hover:bg-white/10 border border-white/10 flex items-center justify-center text-white text-sm font-bold transition">←</button>
+        </div>
+      </div>
+
+      <div id="leadership-grid" class="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth pb-3"></div>
+      <div id="leadership-dots" class="flex items-center justify-center gap-2 mt-5"></div>
+    </section>
+
+    <!-- بطاقة الشراكة والتطوير الرسمية (مطابقة للفيديو والصورة 3 مع OFF Dev) -->
+    <section id="partnership" class="max-w-4xl mx-auto px-4 sm:px-6 pb-16">
+      <div class="partner-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="text-right space-y-3 flex-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="partner-badge-text">الشريك الاستراتيجي والتقني المعتمد</span>
+          </div>
+          <h3 id="partner-title-text" class="text-2xl sm:text-3xl font-black tracking-wide text-white uppercase">OFF DEV</h3>
+          <p id="partner-desc-text" class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+            تم تطوير المنصة والأنظمة البرمجية لسيرفر <strong class="text-white">Great Town</strong> بشراكة تقنية رسمية مع <strong class="text-emerald-400">OFF Dev</strong> لضمان أعلى مستويات الحماية، الأداء، والربط المباشر مع FiveM و Grand.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a id="partner-cta-btn" href="https://discord.gg/greattown" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition shadow-lg shadow-emerald-500/20">
+              زيارة بوابة OFF Dev
+            </a>
+            <span class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 border border-white/10 text-zinc-300">
+              ⚡ تطوير وشراكة رسمية
+            </span>
+          </div>
+        </div>
+
+        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-[#0D1311] border border-emerald-500/40 flex flex-col items-center justify-center shrink-0 shadow-inner">
+          <div class="text-3xl font-black text-emerald-400 tracking-tighter">OFF</div>
+          <div class="text-[11px] font-extrabold tracking-[0.25em] text-zinc-300 uppercase mt-0.5">DEV</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- التذييل (مطابق للصورة 3 مع حفظ حقوق Great Town وتطوير OFF Dev) -->
+    <footer class="border-t border-white/[0.07] bg-[#060608] py-10 px-4 sm:px-6 text-center">
+      <div class="max-w-4xl mx-auto space-y-3">
+        <div class="flex items-center justify-center gap-2.5">
+          <span id="footer-brand-name" class="text-lg sm:text-xl font-black tracking-wider text-white uppercase">GREAT <span style="color: var(--accent);">TOWN</span></span>
+          <span class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs border" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">GT</span>
+        </div>
+
+        <div id="footer-rights-text" class="text-xs text-zinc-400 font-medium">
+          All rights reserved for Great Town © 2024-2026
+        </div>
+
+        <div class="pt-1">
+          <span id="footer-dev-credit" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-emerald-400">
+            <span>تطوير وشراكة رسمية مع</span>
+            <span>⚡</span>
+            <span>OFF Dev</span>
+          </span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= مسار لوحة التحكم السرية (#/panel) ================= -->
+  <div id="admin-route-view" class="hidden relative z-20 min-h-screen bg-[#09090B] py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+
+      <!-- شاشة تسجيل الدخول (تدعم اسم المستخدم + كلمة المرور + رمز المعاينة/الدخول السريع) -->
+      <div id="admin-login-box" class="max-w-md mx-auto mt-10 glass-card rounded-2xl p-7 border border-white/10">
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-2xl font-black mb-3" style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
+            GT
+          </div>
+          <h2 class="text-2xl font-black text-white">تسجيل دخول لوحة التحكم</h2>
+          <p class="text-xs text-zinc-400 mt-1">مسار الإدارة السري • gt1.site/#/panel</p>
+        </div>
+
+        <form id="admin-login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-zinc-300 mb-1.5">اسم المستخدم</label>
+            <input id="login-username" type="text" required placeholder="gt_admin" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-orange-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-zinc-300 mb-1.5">كلمة المرور</label>
+            <input id="login-password" type="password" required placeholder="••••••••" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-orange-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-zinc-300 mb-1.5">رمز المعاينة / الأمان (PIN Code)</label>
+            <input id="login-pin" type="password" dir="ltr" required placeholder="أدخل الرمز (الافتراضي: 2026)" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-3 text-sm text-white font-mono focus:outline-none focus:border-orange-500" />
+          </div>
+
+          <div id="login-error-msg" class="hidden text-xs font-bold text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl p-3"></div>
+
+          <button type="submit" class="accent-btn w-full py-3 rounded-xl font-extrabold text-sm">دخول إلى اللوحة</button>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-white/10 text-center">
+          <button id="back-to-site-from-login" class="text-xs font-bold text-zinc-400 hover:text-white transition">← العودة إلى الموقع الرئيسي</button>
+        </div>
+      </div>
+
+      <!-- لوحة التحكم الكاملة بعد تسجيل الدخول -->
+      <div id="admin-dashboard-box" class="hidden space-y-6">
+
+        <!-- رأس البانل -->
+        <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-white/10">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">متصل</span>
+              <span id="current-admin-badge" class="text-xs font-bold text-zinc-300"></span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-black text-white mt-1">لوحة تحكم سيرفر Great Town الشاملة</h1>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="export-html-btn" class="accent-btn px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+              <span>⬇️</span>
+              <span>حفظ وتصدير index.html</span>
+            </button>
+            <button id="exit-panel-btn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 border border-white/10 text-white transition">
+              ← العودة للموقع
+            </button>
+            <button id="logout-panel-btn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 transition">
+              تسجيل الخروج
+            </button>
+          </div>
+        </div>
+
+        <!-- تبويبات التحكم -->
+        <div class="flex flex-wrap gap-2">
+          <button data-tab="general" class="panel-tab-btn px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white/10 text-white border border-white/15">1. السيرفر والربط (FiveM & Grand & Discord)</button>
+          <button data-tab="leadership" class="panel-tab-btn px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white/[0.03] text-zinc-400 border border-white/10">2. فريق القيادة والرتب</button>
+          <button data-tab="content" class="panel-tab-btn px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white/[0.03] text-zinc-400 border border-white/10">3. تعديل كل النصوص والبطاقات والحقوق</button>
+          <button data-tab="permissions" class="panel-tab-btn px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white/[0.03] text-zinc-400 border border-white/10">4. تغيير الرمز وكلمة المرور والصلاحيات</button>
+        </div>
+
+        <!-- 1. تبويب السيرفر والربط المباشر -->
+        <div id="tab-general" class="panel-tab-content glass-card rounded-2xl p-6 space-y-5">
+          <h3 class="text-lg font-extrabold text-white border-b border-white/10 pb-3">إعدادات السيرفر والربط المباشر (FiveM & Grand & Discord)</h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-1.5">اسم السيرفر</label>
+              <input id="cfg-server-name" type="text" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-1.5">العنوان الفرعي بالعربية</label>
+              <input id="cfg-arabic-subtitle" type="text" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-1.5">كود اتصال FiveM (connect zjooxqd)</label>
+              <div class="flex gap-2">
+                <input id="cfg-connect-code" type="text" dir="ltr" placeholder="connect zjooxqd" class="flex-1 bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white font-mono" />
+                <button id="sync-fivem-now-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white">تحديث FiveM</button>
+              </div>
+              <p id="fivem-sync-status" class="text-[11px] text-zinc-400 mt-1">يتم سحب عدد اللاعبين من FiveM Cfx.re تلقائياً.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-1.5">ربط Grand (عنوان السيرفر أو رابط اللانشر)</label>
+              <input id="cfg-grand-address" type="text" dir="ltr" placeholder="play.gt1.site:22005 أو rage://v/..." class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white font-mono" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-1.5">نص زر Grand وعدد اللاعبين / الحالة</label>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="cfg-grand-btn-text" type="text" placeholder="دخول Grand" class="bg-[#0F0F14] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white" />
+                <input id="cfg-grand-status" type="text" dir="ltr" placeholder="ONLINE • 120/500" class="bg-[#0F0F14] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white font-mono" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-1.5">اللون الرئيسي للموقع (Accent Color)</label>
+              <div class="flex items-center gap-3">
+                <input id="cfg-accent-color" type="color" class="w-12 h-11 rounded-lg bg-transparent border border-white/10 cursor-pointer" />
+                <input id="cfg-accent-hex" type="text" dir="ltr" class="flex-1 bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white font-mono" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-1.5">رابط دعوة الديسكورد (Discord Invite URL)</label>
+              <input id="cfg-discord-url" type="url" dir="ltr" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white font-mono" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-1.5">معرف سيرفر الديسكورد (Discord Guild ID)</label>
+              <div class="flex gap-2">
+                <input id="cfg-discord-guild" type="text" dir="ltr" placeholder="123456789012345678" class="flex-1 bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white font-mono" />
+                <button id="sync-discord-guild-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#5865F2] hover:bg-[#4752C4] text-white">ربط الديسكورد</button>
+              </div>
+              <p id="discord-guild-status" class="text-[11px] text-zinc-400 mt-1">فعّل Server Widget في إعدادات الديسكورد لسحب المتصلين مباشرة.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-1.5">العداد الظاهر بجانب الديسكورد</label>
+              <input id="cfg-discord-badge" type="text" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-1.5">نص الموسم / الشارة العلوية</label>
+              <input id="cfg-season-badge" type="text" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-zinc-300 mb-1.5">الوصف التعريفي للسيرفر</label>
+            <textarea id="cfg-hero-desc" rows="3" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white"></textarea>
+          </div>
+
+          <!-- إعدادات الاستضافة الخارجية -->
+          <div class="pt-4 border-t border-white/10 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-sm font-extrabold text-orange-400">إعدادات الاستضافة الخارجية (External Hosting)</h4>
+              <a id="open-external-host-link" href="https://gt1.site/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-400 hover:underline">فتح رابط الاستضافة الخارجية ↗</a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1">مزود الاستضافة الخارجية</label>
+                <select id="cfg-ext-provider" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white">
+                  <option value="Cloudflare Pages">Cloudflare Pages</option>
+                  <option value="GitHub Pages">GitHub Pages</option>
+                  <option value="Netlify">Netlify</option>
+                  <option value="Vercel">Vercel</option>
+                  <option value="استضافة خارجية مخصصة (cPanel / VPS)">استضافة خارجية مخصصة (cPanel / VPS)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1">رابط الموقع على الاستضافة الخارجية</label>
+                <input id="cfg-ext-url" type="url" dir="ltr" placeholder="https://gt1.site/" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1">اسم المشروع أو المستودع (اختياري)</label>
+                <input id="cfg-ext-project" type="text" dir="ltr" placeholder="great-town-rp-site" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white font-mono" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-white/10">
+            <label class="flex items-center gap-2.5 text-xs font-bold text-amber-300 cursor-pointer">
+              <input id="cfg-maintenance-mode" type="checkbox" class="w-4 h-4 accent-orange-500" />
+              <span>تفعيل شريط تنبيه الصيانة في أعلى الموقع</span>
+            </label>
+
+            <button id="save-general-btn" class="accent-btn px-6 py-2.5 rounded-xl text-xs font-extrabold">حفظ إعدادات السيرفر والاستضافة الخارجية</button>
+          </div>
+        </div>
+
+        <!-- 2. تبويب فريق القيادة والرتب -->
+        <div id="tab-leadership" class="panel-tab-content hidden glass-card rounded-2xl p-6 space-y-6">
+          <h3 class="text-lg font-extrabold text-white border-b border-white/10 pb-3">إضافة عضو إلى فريق القيادة (جلب تلقائي عند كتابة الـ ID)</h3>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1.5">آي دي الإداري في الديسكورد (Discord User ID)</label>
+                <input id="member-discord-id" type="text" dir="ltr" placeholder="اكتب آي دي الديسكورد هنا ليظهر الاسم والصورة فوراً..." class="w-full bg-[#0F0F14] border border-white/15 rounded-xl px-4 py-3 text-sm text-white font-mono focus:outline-none focus:border-orange-500" />
+                <p id="discord-lookup-status" class="text-[11px] text-zinc-400 mt-1">بمجرد كتابة رقم الـ ID يتم جلب الصورة والاسم تلقائياً.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-zinc-300 mb-1.5">الاسم الظاهر في البطاقة</label>
+                  <input id="member-display-name" type="text" placeholder="مثال: 3bdulah Dev" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-zinc-300 mb-1.5">الرتبة الإدارية (مرتبة هرمياً)</label>
+                  <select id="member-role-select" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white"></select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-zinc-300 mb-1.5">رابط صورة مخصص (اختياري)</label>
+                  <input id="member-avatar-url" type="url" dir="ltr" placeholder="https://..." class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white font-mono" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-zinc-300 mb-1.5">أو رفع صورة من جهازك مباشرة</label>
+                  <input id="member-avatar-file" type="file" accept="image/*" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-300" />
+                </div>
+              </div>
+
+              <button id="add-leader-btn" type="button" class="accent-btn px-6 py-3 rounded-xl text-xs font-extrabold">إضافة إلى فريق القيادة</button>
+            </div>
+
+            <!-- معاينة فورية لبطاقة العضو -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center bg-[#0D0D11] border border-white/10 rounded-2xl p-6">
+              <div class="text-xs font-bold text-zinc-400 mb-3">معاينة فورية للبطاقة</div>
+              <div class="w-48 bg-[#121217] border border-white/10 rounded-2xl p-4 text-center shadow-xl">
+                <div class="w-28 h-28 mx-auto rounded-xl overflow-hidden bg-[#1D2030] mb-3 flex items-center justify-center border border-white/10">
+                  <img id="preview-member-img" src="" alt="Preview" class="w-full h-full object-cover" />
+                </div>
+                <div id="preview-member-name" class="font-extrabold text-sm text-white truncate">اسم الإداري</div>
+                <div id="preview-member-role" class="text-[11px] font-bold mt-1" style="color: var(--accent);">أونر • GT | SERVER OWNER</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-white/10">
+            <h4 class="text-sm font-extrabold text-white mb-3">أعضاء فريق القيادة الحاليون</h4>
+            <div id="admin-leaders-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4"></div>
+          </div>
+        </div>
+
+        <!-- 3. تبويب تعديل كل النصوص والبطاقات والحقوق -->
+        <div id="tab-content" class="panel-tab-content hidden glass-card rounded-2xl p-6 space-y-6">
+          <h3 class="text-lg font-extrabold text-white border-b border-white/10 pb-3">تعديل كل النصوص، الإحصائيات، الأنظمة، الأسئلة، والشراكة</h3>
+
+          <!-- الإحصائيات الخمسة العلوية -->
+          <div class="space-y-2">
+            <h4 class="text-sm font-extrabold text-white">الإحصائيات الخمسة العلوية</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3" id="admin-top-stats-editor"></div>
+            <button id="save-stats-btn" type="button" class="accent-btn px-4 py-2 rounded-xl text-xs font-extrabold mt-2">حفظ الإحصائيات</button>
+          </div>
+
+          <!-- الشريط المتحرك Marquee -->
+          <div class="pt-4 border-t border-white/10 space-y-2">
+            <h4 class="text-sm font-extrabold text-white">عبارات الشريط المتحرك (سطر لكل عبارة)</h4>
+            <textarea id="cfg-marquee-lines" rows="4" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white"></textarea>
+            <button id="save-marquee-btn" type="button" class="accent-btn px-4 py-2 rounded-xl text-xs font-extrabold">حفظ الشريط المتحرك</button>
+          </div>
+
+          <!-- قسم الشراكة والتطوير والحقوق -->
+          <div class="pt-4 border-t border-white/10 space-y-3">
+            <h4 class="text-sm font-extrabold text-emerald-400">إعدادات الشراكة والتطوير (OFF Dev) وحقوق Great Town</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1">اسم جهة التطوير</label>
+                <input id="cfg-partner-name" type="text" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1">رابط بوابة المطور</label>
+                <input id="cfg-partner-url" type="url" dir="ltr" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1">سطر حقوق الملكية</label>
+                <input id="cfg-rights-text" type="text" dir="ltr" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1">نص وصف الشراكة</label>
+                <input id="cfg-partner-desc" type="text" class="w-full bg-[#0F0F14] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white" />
+              </div>
+            </div>
+            <button id="save-partner-btn" type="button" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-zinc-950">حفظ بيانات الشراكة والحقوق</button>
+          </div>
+
+          <!-- الأسئلة الشائعة -->
+          <div class="pt-4 border-t border-white/10 space-y-4">
+            <h4 class="text-sm font-extrabold text-white">إدارة الأسئلة الشائعة</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <input id="new-faq-q" type="text" placeholder="السؤال..." class="bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+              <input id="new-faq-a" type="text" placeholder="الإجابة..." class="bg-[#0F0F14] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+            </div>
+            <button id="add-faq-btn" type="button" class="accent-btn px-5 py-2.5 rounded-xl text-xs font-extrabold">إضافة السؤال</button>
+            <div id="admin-faq-list" class="space-y-2 pt-2"></div>
+          </div>
+
+          <!-- نسخ احتياطي واستعادة كل الإعدادات JSON -->
+          <div class="pt-4 border-t border-white/10 flex flex-wrap items-center gap-3">
+            <button id="reset-defaults-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300">
+              استعادة الإعدادات الافتراضية
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. تبويب تغيير الرمز وكلمة المرور والصلاحيات -->
+        <div id="tab-permissions" class="panel-tab-content hidden glass-card rounded-2xl p-6 space-y-6">
+          <h3 class="text-lg font-extrabold text-white border-b border-white/10 pb-3">تغيير رمز المعاينة وكلمة المرور وإدارة حسابات البانل</h3>
+
+          <!-- تغيير بيانات الحساب الحالي والرمز -->
+          <div class="bg-[#0D0D11] border border-orange-500/30 rounded-2xl p-5 space-y-4">
+            <h4 class="text-sm font-extrabold text-orange-400">تحديث بيانات الدخول والرمز للحساب الحالي</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1">اسم المستخدم</label>
+                <input id="edit-my-username" type="text" class="w-full bg-[#14141C] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1">كلمة المرور الجديدة</label>
+                <input id="edit-my-password" type="text" class="w-full bg-[#14141C] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1">رمز المعاينة / الأمان الجديد (PIN)</label>
+                <input id="edit-my-pin" type="text" dir="ltr" class="w-full bg-[#14141C] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono" />
+              </div>
+            </div>
+            <button id="save-my-credentials-btn" type="button" class="accent-btn px-5 py-2.5 rounded-xl text-xs font-extrabold">حفظ الرمز وكلمة المرور الجديدة</button>
+          </div>
+
+          <!-- إضافة حساب جديد -->
+          <div class="space-y-3">
+            <h4 class="text-sm font-extrabold text-white">إضافة حساب إداري جديد برمز مخصص</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+              <input id="new-staff-user" type="text" placeholder="اسم المستخدم" class="bg-[#0F0F14] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+              <input id="new-staff-pass" type="text" placeholder="كلمة المرور" class="bg-[#0F0F14] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+              <input id="new-staff-pin" type="text" dir="ltr" placeholder="الرمز (PIN)" class="bg-[#0F0F14] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono" />
+              <select id="new-staff-role" class="bg-[#0F0F14] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                <option value="full">كامل الصلاحيات (Admin)</option>
+                <option value="staff_only">إدارة الفريق والمحتوى فقط</option>
+                <option value="viewer">عرض ومراقبة فقط</option>
+              </select>
+              <button id="add-staff-account-btn" type="button" class="accent-btn px-4 py-2.5 rounded-xl text-xs font-extrabold">إضافة حساب</button>
+            </div>
+          </div>
+
+          <div id="admin-accounts-list" class="space-y-2.5"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'GREAT_TOWN_GT1_STATE_V3';
+
+      const HIERARCHICAL_ROLES = [
+        { key: 'server_owner', arLabel: 'أونر', enLabel: 'GT | SERVER OWNER', badge: 'أونر • GT | SERVER OWNER', color: '#FF6B00' },
+        { key: 'co_owner', arLabel: 'كو أونر', enLabel: 'GT | CO OWNER', badge: 'كو أونر • GT | CO OWNER', color: '#FB923C' },
+        { key: 'founder', arLabel: 'مؤسس', enLabel: 'GT | FOUNDER', badge: 'مؤسس • GT | FOUNDER', color: '#EF4444' },
+        { key: 'co_founder', arLabel: 'مؤسس مشارك', enLabel: 'GT | CO FOUNDER', badge: 'مؤسس مشارك • GT | CO FOUNDER', color: '#F87171' },
+        { key: 'ceo', arLabel: 'رئيس تنفيذي', enLabel: 'GT | CEO', badge: 'رئيس تنفيذي • GT | CEO', color: '#3B82F6' },
+        { key: 'executive', arLabel: 'تنفيذي', enLabel: 'GT | EXECUTIVE', badge: 'تنفيذي • GT | EXECUTIVE', color: '#F59E0B' },
+        { key: 'executive_director', arLabel: 'مدير تنفيذي', enLabel: 'GT | EXECUTIVE DIRECTOR', badge: 'مدير تنفيذي • GT | EXECUTIVE DIRECTOR', color: '#EAB308' },
+        { key: 'director', arLabel: 'مدير', enLabel: 'GT | DIRECTOR', badge: 'مدير • GT | DIRECTOR', color: '#22C55E' },
+        { key: 'assistant_director', arLabel: 'نائب مدير', enLabel: 'GT | ASSISTANT DIRECTOR', badge: 'نائب مدير • GT | ASSISTANT DIRECTOR', color: '#84CC16' },
+        { key: 'marshal', arLabel: 'مارشال', enLabel: 'GT | MARSHAL', badge: 'مارشال • GT | MARSHAL', color: '#06B6D4' },
+        { key: 'controller', arLabel: 'مراقب عام', enLabel: 'GT | CONTROLLER', badge: 'مراقب عام • GT | CONTROLLER', color: '#94A3B8' },
+        { key: 'console', arLabel: 'كونسول', enLabel: 'GT | CONSOLE', badge: 'كونسول • GT | CONSOLE', color: '#14B8A6' },
+        { key: 'general_manager', arLabel: 'مدير عام', enLabel: 'GT | GENERAL MANAGER', badge: 'مدير عام • GT | GENERAL MANAGER', color: '#DC2626' },
+        { key: 'staff_manager', arLabel: 'مدير الإدارة', enLabel: 'GT | STAFF MANAGER', badge: 'مدير الإدارة • GT | STAFF MANAGER', color: '#A855F7' },
+        { key: 'strategy_team', arLabel: 'فريق الاستراتيجية', enLabel: 'GT | STRATEGY TEAM', badge: 'فريق الاستراتيجية • GT | STRATEGY TEAM', color: '#F97316' },
+        { key: 'high_management', arLabel: 'الإدارة العليا', enLabel: 'GT | HIGH MANAGMENT', badge: 'الإدارة العليا • GT | HIGH MANAGMENT', color: '#D97706' },
+        { key: 'dev_director', arLabel: 'مدير التطوير', enLabel: 'GT | DEV DIRECTOR', badge: 'مدير التطوير • GT | DEV DIRECTOR', color: '#CBD5E1' },
+        { key: 'developer', arLabel: 'مطور', enLabel: 'GT | DEVELOPER', badge: 'مطور • GT | DEVELOPER', color: '#60A5FA' },
+        { key: 'discord_manager', arLabel: 'مدير الديسكورد', enLabel: 'GT | DISCORD MANAGER', badge: 'مدير الديسكورد • GT | DISCORD MANAGER', color: '#F43F5E' },
+        { key: 'discord_developer', arLabel: 'مطور ديسكورد', enLabel: 'GT | DISCORD DEVELOPER', badge: 'مطور ديسكورد • GT | DISCORD DEVELOPER', color: '#818CF8' }
+      ];
+
+      function buildDiscordFallbackSvg(labelText) {
+        const safeText = encodeURIComponent((labelText || 'GT').slice(0, 12));
+        return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="28" fill="%235865F2"/><path d="M167.5 76.2a85.6 85.6 0 0 0-21.1-6.5c-.9 1.6-2 3.8-2.7 5.5a79.3 79.3 0 0 0-23.7 0c-.7-1.7-1.8-3.9-2.7-5.5a85.3 85.3 0 0 0-21.1 6.5C62.8 96.2 59.1 115.7 61 135a86.2 86.2 0 0 0 25.9 13.1c2.1-2.9 4-6 5.6-9.2a55.6 55.6 0 0 1-8.8-4.2c.7-.5 1.5-1.1 2.2-1.6 17 7.8 35.4 7.8 52.2 0 .7.6 1.5 1.1 2.2 1.6-2.8 1.7-5.8 3.1-8.8 4.2 1.6 3.2 3.5 6.3 5.6 9.2A85.9 85.9 0 0 0 179 135c2.2-22.4-3.8-41.8-11.5-58.8zM102.7 123.2c-5.1 0-9.3-4.7-9.3-10.4 0-5.8 4.1-10.5 9.3-10.5s9.4 4.7 9.3 10.5c0 5.7-4.1 10.4-9.3 10.4zm34.6 0c-5.1 0-9.3-4.7-9.3-10.4 0-5.8 4.1-10.5 9.3-10.5s9.4 4.7 9.3 10.5c0 5.7-4.1 10.4-9.3 10.4z" fill="white"/><text x="120" y="212" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-family="Arial,sans-serif" font-size="14" font-weight="bold">${safeText}</text></svg>`;
+      }
+
+      const DEFAULT_STATE = {
+        server: {
+          name: 'GREAT TOWN',
+          domain: 'https://gt1.site/',
+          seasonBadge: 'الموسم الأول • التدشين الرسمي',
+          arabicSubtitle: 'جريت تاون رول بلاي',
+          heroDesc: 'أعلى معايير الواقعية والمحاكاة الاحترافية. منظومات حصرية متكاملة وسيناريوهات سينمائية لا متناهية. ابدأ مسيرتك وصمم هويتك الآن.',
+          connectCode: 'connect zjooxqd',
+          grandAddress: 'play.gt1.site:22005',
+          grandBtnText: 'دخول Grand',
+          grandStatus: 'ONLINE',
+          accentColor: '#FF6B00',
+          discordUrl: 'https://discord.gg/greattown',
+          discordGuildId: '',
+          discordBadge: '5K+',
+          fivemOnline: 0,
+          fivemMax: 128,
+          fivemStatus: 'LIVE SERVER',
+          fivemPing: '24ms • 90 FPS',
+          maintenanceMode: false
+        },
+        partnership: {
+          partnerName: 'OFF Dev',
+          partnerUrl: 'https://discord.gg/greattown',
+          partnerDesc: 'تم تطوير المنصة والأنظمة البرمجية لسيرفر Great Town بشراكة تقنية رسمية مع OFF Dev لضمان أعلى مستويات الحماية، الأداء، والربط المباشر مع FiveM و Grand.',
+          rightsText: 'All rights reserved for Great Town © 2024-2026'
+        },
+        externalHosting: {
+          enabled: true,
+          provider: 'Cloudflare Pages / GitHub Pages / Netlify',
+          hostUrl: 'https://gt1.site/',
+          repoOrProject: 'great-town-rp-site',
+          notes: 'ملف index.html مستقل بالكامل وجاهز للنشر على الاستضافات الخارجية المجانية أو المدفوعة بدون قاعدة بيانات.'
+        },
+        topStats: [
+          { value: '+5K', label: 'عضو موثق' },
+          { value: '+70', label: 'مركبة حصرية' },
+          { value: '128', label: 'سعة السيرفر' },
+          { value: '24/7', label: 'جاهزية التشغيل' },
+          { value: '90', label: 'معدل إطارات مستقر' }
+        ],
+        marqueeItems: [
+          'بيئة لعب عادلة ومنظمة حماية متقدمة خالية من Pay-to-Win',
+          'شواغر متاحة للالتحاق بقطاعات الشرطة، الإسعاف، والورش الفنية',
+          'أسطول يضم مركبات حصرية بفيزياء قيادة واقعية',
+          'ربط مباشر ومتكامل مع FiveM و Grand واستقرار تقني فائق'
+        ],
+        pillars: [
+          { icon: '💻', title: 'بنية برمجية حصرية وأداء عالٍ', desc: 'تم تطوير أنظمة السيرفر برمجياً مع OFF Dev لضمان سلاسة فائقة وأداء مستقر بدون أي دروب فريم.' },
+          { icon: '🏛️', title: 'منظومات حكومية وأمنية متطورة', desc: 'منظومة شرطة وإسعاف متطورة مع أجهزة وتواصل لاسلكي وسجلات أدلة جنائية منظمة.' },
+          { icon: '⚖️', title: 'إدارة احترافية وتطبيق صارم للعدالة', desc: 'طاقم عمل متواجد 24/7 للرد على الاستفسارات والتأكد من تطبيق القوانين بكل عدالة.' }
+        ],
+        secondaryStats: [
+          { value: '+5,840', label: 'عضو بالديسكورد' },
+          { value: '+70', label: 'مركبة مخصصة' },
+          { value: '99.9%', label: 'استقرار ومواعيد التشغيل' }
+        ],
+        principles: [
+          { icon: '🏅', title: 'محاكاة واقعية متكافئة (Non-P2W)', desc: 'نلتزم ببيئة لعب احترافية مبنية على الكفاءة وصناعة السيناريوهات الممتعة بعيداً عن أي امتيازات مدفوعة تخل بالتوازن.' },
+          { icon: '⚡', title: 'تطوير تقني مستمر واستجابة للمجتمع', desc: 'إطلاق تحديثات دورية ومميزات حصرية وفق مقترحات المجتمع لترسيخ عالم افتراضي متكامل.' },
+          { icon: '🛡️', title: 'بيئة آمنة وخدمة مجتمعية 24/7', desc: 'توفير مناخ راقٍ لجميع اللاعبين مع التزام فريق الدعم بالحيادية التامة والسرعة في معالجة البلاغات.' },
+          { icon: '🎭', title: 'فعاليات كبرى وسيناريوهات ملحمية', desc: 'تنظيم محطات وأحداث ضخمة تجمع القطاعات الحكومية والمؤسسات المدنية في مسارات تفاعلية.' }
+        ],
+        systems: [
+          { icon: '🚓', title: 'الشرطة', desc: 'نظام شرطة جديد ومنظم بأعلى معايير المحاكاة وسكربتات متكاملة.' },
+          { icon: '🚑', title: 'الإسعاف', desc: 'سكربتات إسعاف وميكانيك بتنظيم احترافي عالي المستوى.' },
+          { icon: '💀', title: 'العصابات والإجرام', desc: 'مناطق نفوذ، خطط اقتحام منظمة، وشبكة تجارة للموارد.' },
+          { icon: '🏠', title: 'العقارات', desc: 'إمكانية اقتناء المساكن وتأثيثها بالكامل حسب ذوقك الخاص.' },
+          { icon: '🏎️', title: 'أسطول المركبات', desc: 'مركبات معدلة بدقة عالية، ورش ضبط الأداء، وفعاليات سباقات منظمة.' },
+          { icon: '💼', title: 'الوظائف الحكومية', desc: 'وظائف متنوعة وسكربتات حصرية لتجربة لعب متكاملة.' }
+        ],
+        faqs: [
+          { q: 'كيف أبدأ اللعب في سيرفر Great Town؟', a: 'عليك أولاً الانضمام إلى مجتمع الديسكورد الرسمي، ثم قراءة القوانين واتباع خطوات التفعيل والاتصال عبر كود connect zjooxqd في FiveM أو عبر بوابة Grand.' },
+          { q: 'ما هي متطلبات اجتياز القبول والتفعيل؟', a: 'معرفة مفاهيم وقواعد الرول بلاي المعتمدة، قراءة القوانين، امتلاك ميكروفون واضح، والالتزام بالواقعية وتجنب الأخطاء الشائعة.' },
+          { q: 'كيف يمكنني التقديم على القطاعات والوظائف (شرطة / إسعاف)؟', a: 'من خلال بوابة التوظيف أو تذاكر الديسكورد الرسمية، اختر القطاع المناسب واملأ نموذج التقديم وانتظر إشعار التقييم.' }
+        ],
+        leaders: [
+          {
+            id: 'leader-1',
+            discordId: '100000000000000001',
+            name: '3bdulah Dev',
+            roleKey: 'server_owner',
+            avatar: buildDiscordFallbackSvg('3bdulah Dev')
+          }
+        ],
+        panelAccounts: [
+          { username: 'gt_admin', passwordHash: 'root_1234', pinCode: '2026', role: 'full', label: 'المالك الرئيسي (GT Admin)' }
+        ]
+      };
+
+      function normalizeConnectCode(raw) {
+        const cleaned = (raw || '').trim().replace(/^connect\s+/i, '').trim();
+        return `connect ${cleaned || 'zjooxqd'}`;
+      }
+
+      function extractCfxCode(connectStr) {
+        return (connectStr || '').replace(/^connect\s+/i, '').trim();
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(DEFAULT_STATE),
+            ...parsed,
+            server: { ...structuredClone(DEFAULT_STATE.server), ...(parsed.server || {}) },
+            partnership: { ...structuredClone(DEFAULT_STATE.partnership), ...(parsed.partnership || {}) },
+            externalHosting: { ...structuredClone(DEFAULT_STATE.externalHosting), ...(parsed.externalHosting || {}) },
+            leaders: Array.isArray(parsed.leaders) && parsed.leaders.length ? parsed.leaders : structuredClone(DEFAULT_STATE.leaders),
+            faqs: Array.isArray(parsed.faqs) && parsed.faqs.length ? parsed.faqs : structuredClone(DEFAULT_STATE.faqs),
+            panelAccounts: Array.isArray(parsed.panelAccounts) && parsed.panelAccounts.length ? parsed.panelAccounts : structuredClone(DEFAULT_STATE.panelAccounts)
+          };
+        } catch (e) {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      let state = loadState();
+      let currentSessionUser = null;
+      let secretTapCount = 0;
+      let secretTapTimer = null;
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-red-950/95 border-red-500/40 text-red-200'
+          : 'bg-[#15151B]/95 border-orange-500/40 text-white';
+        el.className = `px-4 py-3 rounded-xl border text-xs font-bold shadow-2xl transition-all ${colors}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 250);
+        }, 2800);
+      }
+
+      function applyAccentColor(hex) {
+        const validHex = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : '#FF6B00';
+        state.server.accentColor = validHex;
+        document.documentElement.style.setProperty('--accent', validHex);
+      }
+
+      function getRoleInfo(roleKey) {
+        const idx = HIERARCHICAL_ROLES.findIndex((r) => r.key === roleKey);
+        const role = idx >= 0 ? HIERARCHICAL_ROLES[idx] : HIERARCHICAL_ROLES[0];
+        return { ...role, rankIndex: idx >= 0 ? idx : 0 };
+      }
+
+      function renderPublicSite() {
+        applyAccentColor(state.server.accentColor);
+        const s = state.server;
+        const p = state.partnership;
+        const normalizedCode = normalizeConnectCode(s.connectCode);
+        s.connectCode = normalizedCode;
+
+        document.title = `${s.name} RP | gt1.site`;
+        const nameParts = s.name.trim().split(/\s+/);
+        if (nameParts.length >= 2) {
+          const first = escapeHtml(nameParts[0]);
+          const rest = escapeHtml(nameParts.slice(1).join(' '));
+          document.getElementById('nav-server-name').innerHTML = `<span>${first}</span><span style="color: var(--accent);">${rest}</span>`;
+          document.getElementById('hero-main-title').innerHTML = `${first} <span style="color: var(--accent);">${rest}</span>`;
+          document.getElementById('footer-brand-name').innerHTML = `${first} <span style="color: var(--accent);">${rest}</span>`;
+        } else {
+          document.getElementById('nav-server-name').textContent = s.name;
+          document.getElementById('hero-main-title').textContent = s.name;
+          document.getElementById('footer-brand-name').textContent = s.name;
+        }
+
+        document.getElementById('why-server-name').textContent = s.name;
+        document.getElementById('principles-server-name').textContent = s.name;
+
+        document.getElementById('hero-season-badge').textContent = s.seasonBadge;
+        document.getElementById('hero-arabic-subtitle').textContent = s.arabicSubtitle;
+        document.getElementById('hero-description').textContent = s.heroDesc;
+
+        // FiveM & Grand
+        document.getElementById('connect-code-display').textContent = normalizedCode;
+        document.getElementById('fivem-players-pill').textContent = `${s.fivemOnline}/${s.fivemMax}`;
+        document.getElementById('hero-ping-text').textContent = s.fivemPing;
+        document.getElementById('hero-status-label').textContent = s.fivemStatus;
+
+        document.getElementById('grand-code-display').textContent = s.grandAddress || 'play.gt1.site:22005';
+        document.getElementById('grand-players-pill').textContent = s.grandStatus || 'ONLINE';
+        document.getElementById('hero-grand-btn-text').textContent = s.grandBtnText || 'دخول Grand';
+
+        const isOnline = s.fivemStatus === 'LIVE SERVER';
+        const statusLabel = document.getElementById('hero-status-label');
+        const statusDot = document.getElementById('hero-status-dot');
+        statusLabel.className = `font-bold ${isOnline ? 'text-emerald-400' : 'text-amber-400'}`;
+        statusDot.className = `w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`;
+
+        document.getElementById('header-discord-btn').href = s.discordUrl;
+        document.getElementById('hero-discord-btn').href = s.discordUrl;
+        document.getElementById('header-discord-badge').textContent = s.discordBadge;
+        document.getElementById('hero-discord-count').textContent = s.discordBadge;
+
+        document.getElementById('maintenance-banner').classList.toggle('hidden', !s.maintenanceMode);
+
+        // الشراكة والتطوير والحقوق (OFF Dev & Great Town)
+        const devName = p.partnerName || 'OFF Dev';
+        document.getElementById('partner-title-text').textContent = devName.toUpperCase();
+        document.getElementById('partner-desc-text').textContent = p.partnerDesc;
+        document.getElementById('partner-cta-btn').href = p.partnerUrl || s.discordUrl;
+        document.getElementById('partner-cta-btn').textContent = `زيارة بوابة ${devName}`;
+        document.getElementById('footer-rights-text').textContent = p.rightsText || `All rights reserved for ${s.name} © 2024-2026`;
+        document.getElementById('footer-dev-credit').innerHTML = `<span>تطوير وشراكة رسمية مع</span><span>⚡</span><span>${escapeHtml(devName)}</span>`;
+
+        // الإحصائيات العلوية
+        document.getElementById('top-stats-bar').innerHTML = state.topStats.map((item) => `
+          <div>
+            <div class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(item.value)}</div>
+            <div class="text-xs text-zinc-400 mt-1 font-semibold">${escapeHtml(item.label)}</div>
+          </div>
+        `).join('');
+
+        // الشريط المتحرك
+        const repeatedMarquee = [...state.marqueeItems, ...state.marqueeItems, ...state.marqueeItems];
+        document.getElementById('marquee-content').innerHTML = repeatedMarquee.map((txt) => `
+          <span class="inline-flex items-center gap-2 whitespace-nowrap">
+            <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span>
+            <span>${escapeHtml(txt)}</span>
+          </span>
+        `).join('');
+
+        // الركائز الأساسية
+        document.getElementById('pillars-grid').innerHTML = state.pillars.map((pl) => `
+          <div class="glass-card rounded-2xl p-6 text-right">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl mb-4" style="background: var(--accent-soft); border: 1px solid var(--accent-border);">
+              ${pl.icon}
+            </div>
+            <h3 class="text-base font-extrabold text-white mb-2">${escapeHtml(pl.title)}</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(pl.desc)}</p>
+          </div>
+        `).join('');
+
+        // إحصائيات فرعية
+        document.getElementById('secondary-stats-grid').innerHTML = state.secondaryStats.map((st) => `
+          <div class="glass-card rounded-2xl py-6 px-5 text-center">
+            <div class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(st.value)}</div>
+            <div class="text-xs text-zinc-400 mt-1 font-semibold">${escapeHtml(st.label)}</div>
+          </div>
+        `).join('');
+
+        // المبادئ التوجيهية
+        document.getElementById('principles-grid').innerHTML = state.principles.map((pr) => `
+          <div class="glass-card rounded-2xl p-6 text-right">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl mb-4" style="background: var(--accent-soft); border: 1px solid var(--accent-border);">
+              ${pr.icon}
+            </div>
+            <h3 class="text-base font-extrabold text-white mb-2">${escapeHtml(pr.title)}</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(pr.desc)}</p>
+          </div>
+        `).join('');
+
+        // الأنظمة
+        document.getElementById('systems-grid').innerHTML = state.systems.map((sys) => `
+          <div class="glass-card rounded-2xl p-6 text-right">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl mb-4" style="background: var(--accent-soft); border: 1px solid var(--accent-border);">
+              ${sys.icon}
+            </div>
+            <h3 class="text-base font-extrabold text-white mb-2">${escapeHtml(sys.title)}</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(sys.desc)}</p>
+          </div>
+        `).join('');
+
+        // الأسئلة الشائعة
+        document.getElementById('faq-accordion').innerHTML = state.faqs.map((item, idx) => `
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <button type="button" data-faq-index="${idx}" class="faq-toggle-btn w-full px-5 py-4 text-right flex items-center justify-between gap-4 font-bold text-sm text-white hover:bg-white/[0.02]">
+              <span>${escapeHtml(item.q)}</span>
+              <span class="text-xs font-black" style="color: var(--accent);">⌄</span>
+            </button>
+            <div id="faq-answer-${idx}" class="${idx === 0 ? '' : 'hidden'} px-5 pb-4 text-xs text-zinc-400 leading-relaxed border-t border-white/[0.05] pt-3">
+              ${escapeHtml(item.a)}
+            </div>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('.faq-toggle-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = btn.getAttribute('data-faq-index');
+            document.getElementById(`faq-answer-${idx}`).classList.toggle('hidden');
+          });
+        });
+
+        renderLeadershipSection();
+      }
+
+      function renderLeadershipSection() {
+        const filterSelect = document.getElementById('role-filter-select');
+        const currentFilter = filterSelect.value || 'ALL';
+
+        filterSelect.innerHTML = '<option value="ALL">جميع الرتب (الترتيب الهرمي)</option>' +
+          HIERARCHICAL_ROLES.map((r) => `<option value="${r.key}">${r.arLabel} • ${r.enLabel}</option>`).join('');
+        filterSelect.value = currentFilter;
+
+        const sorted = [...state.leaders]
+          .map((m) => ({ ...m, roleInfo: getRoleInfo(m.roleKey) }))
+          .filter((m) => currentFilter === 'ALL' || m.roleKey === currentFilter)
+          .sort((a, b) => a.roleInfo.rankIndex - b.roleInfo.rankIndex);
+
+        const grid = document.getElementById('leadership-grid');
+        const dots = document.getElementById('leadership-dots');
+        if (!sorted.length) {
+          grid.innerHTML = '<div class="w-full text-center text-xs text-zinc-400 py-8">لا يوجد أعضاء مسجلون بهذه الرتبة حالياً.</div>';
+          dots.innerHTML = '';
+          return;
+        }
+
+        grid.innerHTML = sorted.map((m) => {
+          const fallbackSrc = buildDiscordFallbackSvg(m.name);
+          const imgSrc = m.avatar || fallbackSrc;
+          return `
+            <div class="glass-card rounded-2xl p-4 text-center group shrink-0 w-44 sm:w-52">
+              <div class="aspect-square w-full rounded-xl overflow-hidden bg-[#161824] mb-3.5 border border-white/10">
+                <img src="${imgSrc}" alt="${escapeHtml(m.name)}" onerror="this.onerror=null;this.src='${fallbackSrc}';" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              </div>
+              <div class="font-extrabold text-sm text-white truncate">${escapeHtml(m.name)}</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wide mt-1" style="color: ${m.roleInfo.color};">${escapeHtml(m.roleInfo.badge)}</div>
+            </div>
+          `;
+        }).join('');
+
+        dots.innerHTML = sorted.map((_, i) => `
+          <span class="w-2 h-2 rounded-full ${i === 0 ? 'w-5 bg-orange-500' : 'bg-white/20'} transition-all"></span>
+        `).join('');
+      }
+
+      // ================= الربط المباشر مع FiveM و Grand و Discord =================
+      async function fetchFiveMServerStats(showFeedback = false) {
+        const cfxCode = extractCfxCode(state.server.connectCode);
+        if (!cfxCode) return;
+
+        const statusEl = document.getElementById('fivem-sync-status');
+        try {
+          const res = await fetch(`https://servers-frontend.fivem.net/api/servers/single/${encodeURIComponent(cfxCode)}`, {
+            headers: { Accept: 'application/json' }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const serverData = data && data.Data ? data.Data : null;
+
+          if (serverData) {
+            const clients = typeof serverData.clients === 'number' ? serverData.clients : (Array.isArray(serverData.players) ? serverData.players.length : 0);
+            const maxClients = typeof serverData.sv_maxclients === 'number' ? serverData.sv_maxclients : state.server.fivemMax;
+
+            state.server.fivemOnline = clients;
+            state.server.fivemMax = maxClients;
+            state.server.fivemStatus = 'LIVE SERVER';
+
+            const capStat = state.topStats.find((st) => st.label.includes('سعة'));
+            if (capStat) capStat.value = String(maxClients);
+
+            saveState();
+            renderPublicSite();
+            if (statusEl) statusEl.textContent = `تم الاتصال بـ FiveM (${cfxCode}) — المتصلون الآن: ${clients}/${maxClients}`;
+            if (showFeedback) showToast(`تم تحديث بيانات FiveM: ${clients}/${maxClients} لاعب`);
+            return;
+          }
+          throw new Error('Empty server payload');
+        } catch (err) {
+          if (statusEl) {
+            statusEl.textContent = `تعذر الجلب المباشر من المتصفح لـ (${cfxCode}) أو السيرفر غير ظاهر في القائمة العامة حالياً.`;
+          }
+          if (showFeedback) showToast('تعذر جلب بيانات FiveM مباشرة من المتصفح، يمكنك التأكد من الكود.', 'error');
+        }
+      }
+
+      async function fetchDiscordGuildStats(showFeedback = false) {
+        const guildId = (state.server.discordGuildId || '').trim();
+        const statusEl = document.getElementById('discord-guild-status');
+        if (!guildId) {
+          if (showFeedback) showToast('أدخل معرف سيرفر الديسكورد (Guild ID) أولاً', 'error');
+          return;
+        }
+
+        try {
+          const res = await fetch(`https://discord.com/api/guilds/${encodeURIComponent(guildId)}/widget.json`);
+          if (!res.ok) throw new Error('Widget disabled or invalid ID');
+          const widget = await res.json();
+          const presenceCount = typeof widget.presence_count === 'number' ? widget.presence_count : null;
+
+          if (widget.instant_invite) {
+            state.server.discordUrl = widget.instant_invite;
+          }
+          if (presenceCount !== null) {
+            state.server.discordBadge = `${presenceCount} متصل`;
+          }
+
+          saveState();
+          renderPublicSite();
+          if (statusEl) statusEl.textContent = `تم ربط الديسكورد بنجاح: ${widget.name || guildId} (${presenceCount ?? 0} متصل الآن)`;
+          if (showFeedback) showToast('تم تحديث بيانات سيرفر الديسكورد بنجاح');
+        } catch (e) {
+          if (statusEl) statusEl.textContent = 'تأكد من تفعيل Server Widget داخل إعدادات سيرفر الديسكورد وأن الـ ID صحيح.';
+          if (showFeedback) showToast('تعذر سحب بيانات الديسكورد — تأكد من تفعيل Widget', 'error');
+        }
+      }
+
+      function launchGrandConnection() {
+        const addr = (state.server.grandAddress || '').trim();
+        if (!addr) return;
+        navigator.clipboard?.writeText(addr).catch(() => {});
+        showToast(`تم نسخ عنوان Grand: ${addr}`);
+        if (/^(rage|altv|fivem|http|https):\/\//i.test(addr)) {
+          window.location.href = addr;
+        } else {
+          window.location.href = `rage://v/connect?ip=${encodeURIComponent(addr)}`;
+        }
+      }
+
+      // جلب صورة واسم العضو تلقائياً فور كتابة Discord ID
+      let discordLookupDebounce = null;
+      async function lookupDiscordUserById(userId) {
+        const cleanId = (userId || '').trim();
+        const statusEl = document.getElementById('discord-lookup-status');
+        const nameInput = document.getElementById('member-display-name');
+        const avatarInput = document.getElementById('member-avatar-url');
+
+        if (!/^\d{15,21}$/.test(cleanId)) {
+          updateMemberPreview();
+          if (statusEl) statusEl.textContent = 'اكتب رقم آي دي الديسكورد (17 إلى 20 رقماً) ليتم جلب الصورة تلقائياً.';
+          return;
+        }
+
+        if (statusEl) statusEl.textContent = 'جاري البحث عن صورة وبيانات العضو من Discord ID...';
+
+        const endpoints = [
+          `https://discordlookup.mesalabs.io/v1/user/${cleanId}`,
+          `https://api.lanyard.rest/v1/users/${cleanId}`
+        ];
+
+        for (const url of endpoints) {
+          try {
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const json = await res.json();
+            const u = json.data ? json.data.discord_user : json;
+            if (u && (u.username || u.global_name)) {
+              const displayName = u.global_name || u.username;
+              if (!nameInput.value.trim()) {
+                nameInput.value = displayName;
+              }
+              if (u.avatar) {
+                const ext = String(u.avatar).startsWith('a_') ? 'gif' : 'png';
+                avatarInput.value = `https://cdn.discordapp.com/avatars/${cleanId}/${u.avatar}.${ext}?size=512`;
+              }
+              if (statusEl) statusEl.textContent = `تم جلب البيانات بنجاح: ${displayName}`;
+              updateMemberPreview();
+              return;
+            }
+          } catch (_) {}
+        }
+
+        if (!nameInput.value.trim()) nameInput.value = `User_${cleanId.slice(-4)}`;
+        if (!avatarInput.value.trim()) avatarInput.value = buildDiscordFallbackSvg(nameInput.value.trim());
+        if (statusEl) statusEl.textContent = 'تم تجهيز الصورة الفورية؛ يمكنك أيضاً لصق رابط صورة أو رفع صورة مباشرة.';
+        updateMemberPreview();
+      }
+
+      function updateMemberPreview() {
+        const nameVal = document.getElementById('member-display-name').value.trim() || 'اسم الإداري';
+        const roleKey = document.getElementById('member-role-select').value;
+        const customAvatar = document.getElementById('member-avatar-url').value.trim();
+        const roleInfo = getRoleInfo(roleKey);
+
+        const imgEl = document.getElementById('preview-member-img');
+        const fallback = buildDiscordFallbackSvg(nameVal);
+        imgEl.src = customAvatar || fallback;
+        imgEl.onerror = () => { imgEl.src = fallback; };
+
+        document.getElementById('preview-member-name').textContent = nameVal;
+        const roleBadgeEl = document.getElementById('preview-member-role');
+        roleBadgeEl.textContent = roleInfo.badge;
+        roleBadgeEl.style.color = roleInfo.color;
+      }
+
+      // ================= المسار السري للوحة التحكم (#/panel) =================
+      function openPanelRoute() {
+        window.location.hash = '/panel';
+        syncRouteView();
+      }
+
+      function closePanelRoute() {
+        if (window.location.hash === '#/panel') {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        syncRouteView();
+      }
+
+      function syncRouteView() {
+        const isPanelHash = window.location.hash === '#/panel';
+        const publicView = document.getElementById('public-site-view');
+        const adminView = document.getElementById('admin-route-view');
+
+        if (isPanelHash) {
+          publicView.classList.add('hidden');
+          adminView.classList.remove('hidden');
+          if (currentSessionUser) {
+            showDashboard();
+          } else {
+            document.getElementById('admin-login-box').classList.remove('hidden');
+            document.getElementById('admin-dashboard-box').classList.add('hidden');
+          }
+        } else {
+          adminView.classList.add('hidden');
+          publicView.classList.remove('hidden');
+        }
+      }
+
+      function showDashboard() {
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard-box').classList.remove('hidden');
+        document.getElementById('current-admin-badge').textContent = `الحساب: ${currentSessionUser.username} (${currentSessionUser.role})`;
+        populateAdminInputs();
+      }
+
+      function populateAdminInputs() {
+        const s = state.server;
+        const p = state.partnership;
+        document.getElementById('cfg-server-name').value = s.name;
+        document.getElementById('cfg-arabic-subtitle').value = s.arabicSubtitle;
+        document.getElementById('cfg-connect-code').value = s.connectCode;
+        document.getElementById('cfg-grand-address').value = s.grandAddress || 'play.gt1.site:22005';
+        document.getElementById('cfg-grand-btn-text').value = s.grandBtnText || 'دخول Grand';
+        document.getElementById('cfg-grand-status').value = s.grandStatus || 'ONLINE';
+        document.getElementById('cfg-accent-color').value = s.accentColor;
+        document.getElementById('cfg-accent-hex').value = s.accentColor;
+        document.getElementById('cfg-discord-url').value = s.discordUrl;
+        document.getElementById('cfg-discord-guild').value = s.discordGuildId || '';
+        document.getElementById('cfg-discord-badge').value = s.discordBadge;
+        document.getElementById('cfg-season-badge').value = s.seasonBadge;
+        document.getElementById('cfg-hero-desc').value = s.heroDesc;
+        document.getElementById('cfg-maintenance-mode').checked = Boolean(s.maintenanceMode);
+
+        const ext = state.externalHosting || {};
+        document.getElementById('cfg-ext-provider').value = ext.provider || 'Cloudflare Pages';
+        document.getElementById('cfg-ext-url').value = ext.hostUrl || s.domain || 'https://gt1.site/';
+        document.getElementById('cfg-ext-project').value = ext.repoOrProject || '';
+        const extLinkEl = document.getElementById('open-external-host-link');
+        if (extLinkEl) extLinkEl.href = ext.hostUrl || s.domain || 'https://gt1.site/';
+
+        // حقول الشراكة والحقوق
+        document.getElementById('cfg-partner-name').value = p.partnerName || 'OFF Dev';
+        document.getElementById('cfg-partner-url').value = p.partnerUrl || s.discordUrl;
+        document.getElementById('cfg-rights-text').value = p.rightsText || 'All rights reserved for Great Town © 2024-2026';
+        document.getElementById('cfg-partner-desc').value = p.partnerDesc || '';
+        document.getElementById('cfg-marquee-lines').value = state.marqueeItems.join('\n');
+
+        // بيانات الحساب الحالي وتغيير الرمز
+        if (currentSessionUser) {
+          document.getElementById('edit-my-username').value = currentSessionUser.username;
+          document.getElementById('edit-my-password').value = currentSessionUser.passwordHash;
+          document.getElementById('edit-my-pin').value = currentSessionUser.pinCode || '2026';
+        }
+
+        const roleSelect = document.getElementById('member-role-select');
+        roleSelect.innerHTML = HIERARCHICAL_ROLES.map((r) => `<option value="${r.key}">${r.arLabel} • ${r.enLabel}</option>`).join('');
+        updateMemberPreview();
+
+        // قائمة الأعضاء
+        const leadersList = document.getElementById('admin-leaders-list');
+        leadersList.innerHTML = state.leaders.map((m) => {
+          const rInfo = getRoleInfo(m.roleKey);
+          return `
+            <div class="bg-[#0F0F14] border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${m.avatar || buildDiscordFallbackSvg(m.name)}" alt="${escapeHtml(m.name)}" class="w-10 h-10 rounded-lg object-cover shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-white truncate">${escapeHtml(m.name)}</div>
+                  <div class="text-[10px] font-bold truncate" style="color: ${rInfo.color};">${escapeHtml(rInfo.badge)}</div>
+                </div>
+              </div>
+              <button type="button" data-delete-leader="${m.id}" class="delete-leader-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-red-500/15 hover:bg-red-500/25 text-red-300 shrink-0">حذف</button>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.delete-leader-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-delete-leader');
+            state.leaders = state.leaders.filter((item) => item.id !== id);
+            saveState();
+            renderPublicSite();
+            populateAdminInputs();
+            showToast('تم حذف العضو من فريق القيادة');
+          });
+        });
+
+        // محرر الإحصائيات
+        document.getElementById('admin-top-stats-editor').innerHTML = state.topStats.map((st, idx) => `
+          <div class="bg-[#0F0F14] border border-white/10 rounded-xl p-3 space-y-2">
+            <input type="text" data-stat-val="${idx}" value="${escapeHtml(st.value)}" class="stat-val-input w-full bg-[#16161E] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white" />
+            <input type="text" data-stat-lbl="${idx}" value="${escapeHtml(st.label)}" class="stat-lbl-input w-full bg-[#16161E] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-zinc-300" />
+          </div>
+        `).join('');
+
+        // الأسئلة الشائعة
+        document.getElementById('admin-faq-list').innerHTML = state.faqs.map((f, idx) => `
+          <div class="bg-[#0F0F14] border border-white/10 rounded-xl p-3 flex items-center justify-between gap-3">
+            <div class="text-xs">
+              <div class="font-bold text-white">${escapeHtml(f.q)}</div>
+              <div class="text-zinc-400 mt-0.5">${escapeHtml(f.a)}</div>
+            </div>
+            <button type="button" data-del-faq="${idx}" class="del-faq-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-500/15 text-red-300 shrink-0">حذف</button>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('.del-faq-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-del-faq'));
+            state.faqs.splice(idx, 1);
+            saveState();
+            renderPublicSite();
+            populateAdminInputs();
+          });
+        });
+
+        // قائمة حسابات البانل والرموز
+        document.getElementById('admin-accounts-list').innerHTML = state.panelAccounts.map((acc, idx) => `
+          <div class="bg-[#0F0F14] border border-white/10 rounded-xl p-3 flex items-center justify-between gap-3 text-xs">
+            <div>
+              <span class="font-extrabold text-white">${escapeHtml(acc.username)}</span>
+              <span class="mx-2 text-zinc-500">•</span>
+              <span class="text-orange-400 font-bold">${escapeHtml(acc.role)}</span>
+              <span class="mx-2 text-zinc-500">•</span>
+              <span class="text-emerald-400 font-mono">PIN: ${escapeHtml(acc.pinCode || '2026')}</span>
+            </div>
+            ${idx === 0
+              ? '<span class="text-[11px] text-zinc-500">حساب رئيسي</span>'
+              : `<button type="button" data-del-acc="${idx}" class="del-acc-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-500/15 text-red-300">حذف</button>`
+            }
+          </div>
+        `).join('');
+
+        document.querySelectorAll('.del-acc-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-del-acc'));
+            state.panelAccounts.splice(idx, 1);
+            saveState();
+            populateAdminInputs();
+          });
+        });
+      }
+
+      // تصدير ملف index.html النهائي متضمناً التعديلات والرمز الجديد
+      function downloadUpdatedHtmlFile() {
+        const currentStateJson = JSON.stringify(state).replace(/<\/script>/gi, '<\/script>');
+        const fullSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML.replace(
+          /let state = loadState\(\);/,
+          `const EMBEDDED_STATE = ${currentStateJson};\n      let state = Object.assign({}, loadState(), EMBEDDED_STATE, { server: Object.assign({}, loadState().server, EMBEDDED_STATE.server), partnership: Object.assign({}, loadState().partnership, EMBEDDED_STATE.partnership), externalHosting: Object.assign({}, loadState().externalHosting, EMBEDDED_STATE.externalHosting) });`
+        );
+        const blob = new Blob([fullSource], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('تم تحميل ملف index.html المحدث بجميع التغييرات والرمز الجديد');
+      }
+
+      function openModal(title, htmlContent) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = htmlContent;
+        const modal = document.getElementById('info-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        const modal = document.getElementById('info-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ================= ربط الأحداث =================
+      window.addEventListener('DOMContentLoaded', () => {
+        renderPublicSite();
+        syncRouteView();
+        fetchFiveMServerStats(false);
+        if (state.server.discordGuildId) {
+          fetchDiscordGuildStats(false);
+        }
+
+        // 5 ضغطات على الشعار تفتح لوحة التحكم السرية
+        document.getElementById('secret-logo-trigger').addEventListener('click', () => {
+          secretTapCount += 1;
+          clearTimeout(secretTapTimer);
+          secretTapTimer = setTimeout(() => {
+            secretTapCount = 0;
+          }, 1800);
+
+          if (secretTapCount >= 5) {
+            secretTapCount = 0;
+            openPanelRoute();
+          }
+        });
+
+        window.addEventListener('hashchange', syncRouteView);
+
+        // أزرار FiveM و Grand
+        const copyCodeAction = () => {
+          const code = normalizeConnectCode(state.server.connectCode);
+          navigator.clipboard?.writeText(code).catch(() => {});
+          showToast(`تم نسخ أمر FiveM: ${code}`);
+        };
+        document.getElementById('copy-connect-btn').addEventListener('click', copyCodeAction);
+        document.getElementById('hero-connect-btn').addEventListener('click', () => {
+          copyCodeAction();
+          const cfxId = extractCfxCode(state.server.connectCode);
+          if (cfxId) {
+            window.location.href = `fivem://connect/${cfxId}`;
+          }
+        });
+
+        document.getElementById('copy-grand-btn').addEventListener('click', launchGrandConnection);
+        document.getElementById('hero-grand-btn').addEventListener('click', launchGrandConnection);
+
+        // أسهم تحريك فريق القيادة
+        const leaderTrack = document.getElementById('leadership-grid');
+        document.getElementById('leaders-prev-btn').addEventListener('click', () => {
+          leaderTrack.scrollBy({ left: 260, behavior: 'smooth' });
+        });
+        document.getElementById('leaders-next-btn').addEventListener('click', () => {
+          leaderTrack.scrollBy({ left: -260, behavior: 'smooth' });
+        });
+
+        // نوافذ القوانين والاختبار والتوظيف
+        document.getElementById('nav-rules-btn').addEventListener('click', () => {
+          openModal('قوانين سيرفر Great Town', `
+            <p>• الالتزام التام بقواعد الرول بلاي والمحافظة على الطابع الواقعي داخل المدينة.</p>
+            <p>• يُمنع استخدام أي برامج خارجية أو استغلال ثغرات أو إهانات خارج إطار اللعب.</p>
+            <p>• احترام جميع اللاعبين وطاقم الإدارة والالتزام بتوجيهات الجهات الرقابية.</p>
+          `);
+        });
+
+        const openWhitelistModal = () => openModal('اختبار القبول الإلكتروني', `
+          <p>للحصول على التفعيل والدخول إلى سيرفر <strong>${escapeHtml(state.server.name)}</strong>:</p>
+          <p>1. انضم إلى مجتمع الديسكورد الرسمي وراجع لوائح الرول بلاي.</p>
+          <p>2. أتمّ نموذج القبول والتفعيل ثم اتصل عبر FiveM بالأمر <code dir="ltr" class="px-2 py-0.5 rounded bg-white/10 text-orange-400">${escapeHtml(state.server.connectCode)}</code> أو عبر بوابة Grand: <code dir="ltr" class="px-2 py-0.5 rounded bg-white/10 text-emerald-400">${escapeHtml(state.server.grandAddress)}</code>.</p>
+        `);
+        document.getElementById('nav-whitelist-btn').addEventListener('click', openWhitelistModal);
+        document.getElementById('hero-whitelist-card').addEventListener('click', openWhitelistModal);
+
+        const openJobsModal = () => openModal('بوابة التوظيف الرسمية', `
+          <p>القطاعات المتاحة للتقديم داخل المدينة:</p>
+          <p>• قطاع الأمن والشرطة</p>
+          <p>• قطاع الإسعاف والخدمات الطبية</p>
+          <p>• الورش الميكانيكية والأنشطة التجارية</p>
+        `);
+        document.getElementById('nav-jobs-btn').addEventListener('click', openJobsModal);
+        document.getElementById('hero-jobs-card').addEventListener('click', openJobsModal);
+
+        document.getElementById('hero-cinema-btn').addEventListener('click', () => {
+          openModal('العرض السينمائي — Great Town RP', `
+            <p>استعد لتجربة رول بلاي سينمائية متكاملة على نطاق <strong dir="ltr">https://gt1.site/</strong> مع منظومات مخصصة مطورة بشراكة رسمية مع <strong>OFF Dev</strong>.</p>
+          `);
+        });
+
+        document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('modal-ok-btn').addEventListener('click', closeModal);
+        document.getElementById('role-filter-select').addEventListener('change', renderLeadershipSection);
+
+        // تسجيل الدخول للوحة التحكم (مع التحقق من اسم المستخدم + كلمة المرور + رمز المعاينة PIN)
+        document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const u = document.getElementById('login-username').value.trim();
+          const p = document.getElementById('login-password').value;
+          const pin = document.getElementById('login-pin').value.trim();
+          const errBox = document.getElementById('login-error-msg');
+
+          const matched = state.panelAccounts.find((acc) =>
+            acc.username === u &&
+            acc.passwordHash === p &&
+            (acc.pinCode || '2026') === pin
+          );
+          if (!matched) {
+            errBox.textContent = 'اسم المستخدم أو كلمة المرور أو رمز المعاينة غير صحيح.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+
+          errBox.classList.add('hidden');
+          currentSessionUser = matched;
+          showDashboard();
+          showToast(`مرحباً بك ${matched.username}`);
+        });
+
+        document.getElementById('back-to-site-from-login').addEventListener('click', closePanelRoute);
+        document.getElementById('exit-panel-btn').addEventListener('click', closePanelRoute);
+        document.getElementById('logout-panel-btn').addEventListener('click', () => {
+          currentSessionUser = null;
+          closePanelRoute();
+        });
+
+        // التنقل بين تبويبات البانل
+        document.querySelectorAll('.panel-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-tab');
+            document.querySelectorAll('.panel-tab-btn').forEach((b) => {
+              b.className = 'panel-tab-btn px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white/[0.03] text-zinc-400 border border-white/10';
+            });
+            btn.className = 'panel-tab-btn px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white/10 text-white border border-white/15';
+            document.querySelectorAll('.panel-tab-content').forEach((sec) => sec.classList.add('hidden'));
+            document.getElementById(`tab-${target}`).classList.remove('hidden');
+          });
+        });
+
+        // مزامنة حقل اللون
+        const colorPicker = document.getElementById('cfg-accent-color');
+        const colorHex = document.getElementById('cfg-accent-hex');
+        colorPicker.addEventListener('input', () => {
+          colorHex.value = colorPicker.value.toUpperCase();
+          applyAccentColor(colorPicker.value);
+        });
+        colorHex.addEventListener('input', () => {
+          if (/^#[0-9A-Fa-f]{6}$/.test(colorHex.value)) {
+            colorPicker.value = colorHex.value;
+            applyAccentColor(colorHex.value);
+          }
+        });
+
+        // حفظ إعدادات السيرفر و FiveM و Grand
+        document.getElementById('save-general-btn').addEventListener('click', () => {
+          state.server.name = document.getElementById('cfg-server-name').value.trim() || 'GREAT TOWN';
+          state.server.arabicSubtitle = document.getElementById('cfg-arabic-subtitle').value.trim() || 'جريت تاون رول بلاي';
+          state.server.connectCode = normalizeConnectCode(document.getElementById('cfg-connect-code').value);
+          state.server.grandAddress = document.getElementById('cfg-grand-address').value.trim() || 'play.gt1.site:22005';
+          state.server.grandBtnText = document.getElementById('cfg-grand-btn-text').value.trim() || 'دخول Grand';
+          state.server.grandStatus = document.getElementById('cfg-grand-status').value.trim() || 'ONLINE';
+          state.server.accentColor = colorHex.value.trim() || '#FF6B00';
+          state.server.discordUrl = document.getElementById('cfg-discord-url').value.trim() || 'https://discord.gg/greattown';
+          state.server.discordGuildId = document.getElementById('cfg-discord-guild').value.trim();
+          state.server.discordBadge = document.getElementById('cfg-discord-badge').value.trim() || '5K+';
+          state.server.seasonBadge = document.getElementById('cfg-season-badge').value.trim() || 'الموسم الأول • التدشين الرسمي';
+          state.server.heroDesc = document.getElementById('cfg-hero-desc').value.trim();
+          state.server.maintenanceMode = document.getElementById('cfg-maintenance-mode').checked;
+
+          const extUrlVal = document.getElementById('cfg-ext-url').value.trim() || state.server.domain || 'https://gt1.site/';
+          state.externalHosting = {
+            enabled: true,
+            provider: document.getElementById('cfg-ext-provider').value,
+            hostUrl: extUrlVal,
+            repoOrProject: document.getElementById('cfg-ext-project').value.trim(),
+            notes: 'نشر عبر استضافة خارجية'
+          };
+          state.server.domain = extUrlVal;
+          const extLinkEl = document.getElementById('open-external-host-link');
+          if (extLinkEl) extLinkEl.href = extUrlVal;
+
+          saveState();
+          renderPublicSite();
+          fetchFiveMServerStats(false);
+          if (state.server.discordGuildId) fetchDiscordGuildStats(false);
+          showToast('تم حفظ إعدادات السيرفر والربط بنجاح');
+        });
+
+        document.getElementById('sync-fivem-now-btn').addEventListener('click', () => {
+          state.server.connectCode = normalizeConnectCode(document.getElementById('cfg-connect-code').value);
+          saveState();
+          fetchFiveMServerStats(true);
+        });
+
+        document.getElementById('sync-discord-guild-btn').addEventListener('click', () => {
+          state.server.discordGuildId = document.getElementById('cfg-discord-guild').value.trim();
+          saveState();
+          fetchDiscordGuildStats(true);
+        });
+
+        // جلب صورة العضو تلقائياً عند كتابة الـ ID
+        document.getElementById('member-discord-id').addEventListener('input', (e) => {
+          clearTimeout(discordLookupDebounce);
+          const val = e.target.value;
+          discordLookupDebounce = setTimeout(() => {
+            lookupDiscordUserById(val);
+          }, 250);
+        });
+
+        document.getElementById('member-display-name').addEventListener('input', updateMemberPreview);
+        document.getElementById('member-role-select').addEventListener('change', updateMemberPreview);
+        document.getElementById('member-avatar-url').addEventListener('input', updateMemberPreview);
+
+        document.getElementById('member-avatar-file').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            document.getElementById('member-avatar-url').value = reader.result;
+            updateMemberPreview();
+          };
+          reader.readAsDataURL(file);
+        });
+
+        // إضافة عضو لفريق القيادة
+        document.getElementById('add-leader-btn').addEventListener('click', () => {
+          const discordId = document.getElementById('member-discord-id').value.trim();
+          const nameVal = document.getElementById('member-display-name').value.trim();
+          const roleKey = document.getElementById('member-role-select').value;
+          const avatarVal = document.getElementById('member-avatar-url').value.trim() || buildDiscordFallbackSvg(nameVal || 'GT');
+
+          if (!nameVal) {
+            showToast('يرجى إدخال اسم الإداري أو آي دي الديسكورد', 'error');
+            return;
+          }
+
+          state.leaders.push({
+            id: 'leader-' + Date.now(),
+            discordId,
+            name: nameVal,
+            roleKey,
+            avatar: avatarVal
+          });
+
+          saveState();
+          renderPublicSite();
+          populateAdminInputs();
+          document.getElementById('member-discord-id').value = '';
+          document.getElementById('member-display-name').value = '';
+          document.getElementById('member-avatar-url').value = '';
+          document.getElementById('member-avatar-file').value = '';
+          updateMemberPreview();
+          showToast(`تمت إضافة ${nameVal} إلى فريق القيادة`);
+        });
+
+        // حفظ الإحصائيات
+        document.getElementById('save-stats-btn').addEventListener('click', () => {
+          const vals = document.querySelectorAll('.stat-val-input');
+          const lbls = document.querySelectorAll('.stat-lbl-input');
+          vals.forEach((inp, i) => {
+            if (state.topStats[i]) {
+              state.topStats[i].value = inp.value.trim() || state.topStats[i].value;
+              state.topStats[i].label = lbls[i].value.trim() || state.topStats[i].label;
+            }
+          });
+          saveState();
+          renderPublicSite();
+          showToast('تم حفظ الإحصائيات الخمسة');
+        });
+
+        // حفظ الشريط المتحرك
+        document.getElementById('save-marquee-btn').addEventListener('click', () => {
+          const lines = document.getElementById('cfg-marquee-lines').value
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean);
+          if (lines.length) {
+            state.marqueeItems = lines;
+            saveState();
+            renderPublicSite();
+            showToast('تم تحديث الشريط المتحرك');
+          }
+        });
+
+        // حفظ بيانات الشراكة والحقوق
+        document.getElementById('save-partner-btn').addEventListener('click', () => {
+          state.partnership.partnerName = document.getElementById('cfg-partner-name').value.trim() || 'OFF Dev';
+          state.partnership.partnerUrl = document.getElementById('cfg-partner-url').value.trim() || state.server.discordUrl;
+          state.partnership.rightsText = document.getElementById('cfg-rights-text').value.trim() || 'All rights reserved for Great Town © 2024-2026';
+          state.partnership.partnerDesc = document.getElementById('cfg-partner-desc').value.trim();
+          saveState();
+          renderPublicSite();
+          showToast('تم حفظ بيانات التطوير والحقوق بنجاح');
+        });
+
+        // إضافة سؤال
+        document.getElementById('add-faq-btn').addEventListener('click', () => {
+          const q = document.getElementById('new-faq-q').value.trim();
+          const a = document.getElementById('new-faq-a').value.trim();
+          if (!q || !a) return;
+          state.faqs.push({ q, a });
+          saveState();
+          renderPublicSite();
+          populateAdminInputs();
+          document.getElementById('new-faq-q').value = '';
+          document.getElementById('new-faq-a').value = '';
+          showToast('تمت إضافة السؤال الشائع');
+        });
+
+        // استعادة الافتراضي
+        document.getElementById('reset-defaults-btn').addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = structuredClone(DEFAULT_STATE);
+          saveState();
+          renderPublicSite();
+          populateAdminInputs();
+          showToast('تمت استعادة الإعدادات الافتراضية');
+        });
+
+        // حفظ تعديل الرمز وكلمة المرور للحساب الحالي
+        document.getElementById('save-my-credentials-btn').addEventListener('click', () => {
+          if (!currentSessionUser) return;
+          const newU = document.getElementById('edit-my-username').value.trim();
+          const newP = document.getElementById('edit-my-password').value.trim();
+          const newPin = document.getElementById('edit-my-pin').value.trim();
+          if (!newU || !newP || !newPin) {
+            showToast('يرجى تعبئة اسم المستخدم وكلمة المرور والرمز', 'error');
+            return;
+          }
+          currentSessionUser.username = newU;
+          currentSessionUser.passwordHash = newP;
+          currentSessionUser.pinCode = newPin;
+          saveState();
+          populateAdminInputs();
+          document.getElementById('current-admin-badge').textContent = `الحساب: ${currentSessionUser.username} (${currentSessionUser.role})`;
+          showToast('تم تحديث الرمز وكلمة المرور بنجاح');
+        });
+
+        // إضافة حساب دخول جديد للبانل
+        document.getElementById('add-staff-account-btn').addEventListener('click', () => {
+          const u = document.getElementById('new-staff-user').value.trim();
+          const p = document.getElementById('new-staff-pass').value.trim();
+          const pin = document.getElementById('new-staff-pin').value.trim() || '2026';
+          const r = document.getElementById('new-staff-role').value;
+          if (!u || !p) {
+            showToast('أدخل اسم المستخدم وكلمة المرور', 'error');
+            return;
+          }
+          state.panelAccounts.push({ username: u, passwordHash: p, pinCode: pin, role: r });
+          saveState();
+          populateAdminInputs();
+          document.getElementById('new-staff-user').value = '';
+          document.getElementById('new-staff-pass').value = '';
+          document.getElementById('new-staff-pin').value = '';
+          showToast('تم إنشاء حساب دخول جديد للبانل برمز مخصص');
+        });
+
+        document.getElementById('export-html-btn').addEventListener('click', downloadUpdatedHtmlFile);
+      });
+    })();
+  </script>
+</body>
+</html>
